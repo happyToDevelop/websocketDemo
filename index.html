@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebSocket示例</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .container {
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 20px;
+      }
+      h1 {
+        color: #333;
+      }
+      #messages {
+        height: 300px;
+        border: 1px solid #ddd;
+        border-radius: 3px;
+        padding: 10px;
+        margin: 10px 0;
+        overflow-y: scroll;
+        background-color: #f9f9f9;
+      }
+      .message {
+        margin: 5px 0;
+        padding: 5px;
+        border-radius: 3px;
+      }
+      .message.server {
+        background-color: #e3f2fd;
+      }
+      .message.client {
+        background-color: #e8f5e8;
+        text-align: right;
+      }
+      input[type="text"] {
+        width: calc(100% - 100px);
+        padding: 8px;
+        margin-right: 10px;
+        border: 1px solid #ddd;
+        border-radius: 3px;
+      }
+      button {
+        padding: 8px 15px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #45a049;
+      }
+      #status {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>WebSocket实时聊天</h1>
+      <div id="status">状态: 正在连接...</div>
+      <div id="messages"></div>
+      <div>
+        <input type="text" id="input" placeholder="输入消息..." disabled />
+        <button id="send">发送</button>
+      </div>
+    </div>
+
+    <script>
+      // WebSocket连接URL
+      const ws = new WebSocket("ws://localhost:8080");
+
+      const statusDiv = document.getElementById("status");
+      const messagesDiv = document.getElementById("messages");
+      const input = document.getElementById("input");
+      const sendBtn = document.getElementById("send");
+
+      // 连接打开事件
+      ws.onopen = () => {
+        statusDiv.textContent = "状态: 已连接";
+        statusDiv.style.color = "#4CAF50";
+        input.disabled = false;
+        input.focus();
+      };
+
+      // 接收消息事件
+      ws.onmessage = (event) => {
+        addMessage(event.data, "server");
+      };
+
+      // 连接关闭事件
+      ws.onclose = () => {
+        statusDiv.textContent = "状态: 已断开连接";
+        statusDiv.style.color = "#f44336";
+        input.disabled = true;
+      };
+
+      // 连接错误事件
+      ws.onerror = (error) => {
+        console.error("WebSocket错误:", error);
+        statusDiv.textContent = "状态: 连接错误";
+        statusDiv.style.color = "#f44336";
+      };
+
+      // 发送消息
+      sendBtn.addEventListener("click", () => {
+        sendMessage();
+      });
+
+      // 回车键发送
+      input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          sendMessage();
+        }
+      });
+
+      function sendMessage() {
+        const message = input.value.trim();
+        if (message) {
+          ws.send(message);
+          addMessage(message, "client");
+          input.value = "";
+        }
+      }
+
+      // 添加消息到聊天窗口
+      function addMessage(message, type) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${type}`;
+        messageDiv.textContent = message;
+        messagesDiv.appendChild(messageDiv);
+        // 滚动到底部
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+    </script>
+  </body>
+</html>
